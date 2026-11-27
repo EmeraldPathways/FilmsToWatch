@@ -17,6 +17,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 header{padding-block:clamp(28px,4vw,56px) 16px}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
 header p{color:var(--mute);margin:0;max-width:62ch}
+.release-meta{font-size:13px;color:var(--mute);border-left:3px solid var(--red);padding-left:9px;margin-top:8px}
+.release-meta strong{color:var(--ink)}
+.why{font-size:13px;color:var(--mute);font-style:italic}
+.trailer-button{min-height:38px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--bg);padding:0 13px;font:600 14px Archivo,sans-serif;cursor:pointer}
+.trailer-button:hover{opacity:.86}
+.trailer-button:focus-visible,.trailer-close:focus-visible,.trailer-search:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.trailer-dialog{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.trailer-dialog::backdrop{background:rgba(0,0,0,.78)}
+.trailer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.trailer-head h2{font-size:18px;line-height:1.2;margin:0}
+.trailer-close{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.trailer-frame{aspect-ratio:16/9;background:#000}
+.trailer-frame iframe{display:block;width:100%;height:100%;border:0}
+.trailer-fallback{padding:22px 18px}
+.trailer-fallback p{margin:0 0 10px}
+.trailer-search{font-weight:600;color:var(--red)}
+[hidden]{display:none!important}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:10px}
 .tabs::-webkit-scrollbar{display:none}
@@ -46,7 +63,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 footer{color:var(--mute);font-size:13px;padding-bottom:40px}
 @media(max-width:520px){.film{grid-template-columns:100px minmax(0,1fr);gap:12px}.film h3{font-size:18px}}
 </style></head><body>
-<header class="wrap"><h1>Films to watch</h1><p>Your picks plus less-seen recommendations, sorted by country and genre. A film can sit in more than one tab.</p></header>
+<header class="wrap"><h1>Films to watch</h1><p>Your picks and lesser-seen recommendations, plus recent and upcoming Ireland / UK cinema releases. A film can sit in more than one tab.</p></header>
 <div class="bar"><nav class="tabs wrap" role="tablist" aria-label="Categories" id="tabs"></nav></div>
 <main class="wrap">
 <div class="tools"><input id="q" type="search" placeholder="Search title, director, plot" aria-label="Search films">
@@ -55,15 +72,18 @@ footer{color:var(--mute);font-size:13px;padding-bottom:40px}
 <span class="count" id="count"></span></div>
 <div class="grid" id="grid" role="tabpanel"></div>
 </main>
-<footer class="wrap">Poster images link to public film and distributor listings. Recommendations skip the canon most film fans have already seen. Details checked against Wikipedia, Rotten Tomatoes, Netflix and festival listings, November 2026.</footer>
+<dialog class="trailer-dialog" id="trailerDialog" aria-labelledby="trailerTitle"><div class="trailer-head"><h2 id="trailerTitle">Watch trailer</h2><button class="trailer-close" id="closeTrailer" type="button">Close</button></div><div class="trailer-frame"><iframe id="trailerPlayer" title="YouTube film trailer" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div><div class="trailer-fallback" id="trailerFallback" hidden><p>A trailer is not available to embed for this title yet.</p><a class="trailer-search" id="trailerSearch" target="_blank" rel="noopener noreferrer">Search YouTube</a></div></dialog>
+<footer class="wrap">Poster images link to public film and distributor listings. Each card has a Watch trailer button that opens an in-page YouTube player. Release dates are Ireland / UK schedule dates and may change.</footer>
 <script>
 {
 const FILMS=%%FILMS%%;
 const POSTERS=%%POSTERS%%;
-const TABS=[['all','All'],['korean','Korean'],['chinese','Chinese'],['japanese','Japanese'],['horror','Horror'],['drama','Drama'],['thriller','Thriller'],['crime','Crime'],['comedy','Comedy'],['romance','Romance'],['historical','Historical'],['documentary','Documentary'],['animation','Animation']];
+const TABS=[['all','All'],['new-releases','New Releases'],['coming-soon','Coming Soon'],['korean','Korean'],['chinese','Chinese'],['japanese','Japanese'],['horror','Horror'],['drama','Drama'],['thriller','Thriller'],['crime','Crime'],['comedy','Comedy'],['romance','Romance'],['historical','Historical'],['documentary','Documentary'],['animation','Animation']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inTab=(f,t)=>t==='all'||f.c===t||f.tags.includes(t);
 const tabsEl=document.getElementById('tabs'),grid=document.getElementById('grid'),q=document.getElementById('q'),show=document.getElementById('show'),sort=document.getElementById('sort'),count=document.getElementById('count');
+const trailerDialog=document.getElementById('trailerDialog'),trailerTitle=document.getElementById('trailerTitle'),trailerPlayer=document.getElementById('trailerPlayer'),trailerFrame=document.querySelector('.trailer-frame'),trailerFallback=document.getElementById('trailerFallback'),trailerSearch=document.getElementById('trailerSearch');
+const releaseDateLabel=value=>{const date=new Date(value+'T12:00:00Z');return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat('en-IE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(date)};
 let cur='all';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function drawTabs(){
@@ -71,13 +91,24 @@ function drawTabs(){
 }
 function card(f){
   const pic=f.poster&&POSTERS[f.id]?`<img src="${esc(POSTERS[f.id])}" alt="${esc(f.t)} poster" loading="lazy">`:`<div class="cover" aria-hidden="true">${esc(f.t)}<span>${esc(f.d)} · ${f.y}</span></div>`;
-  return `<article class="film">${pic}<div>${f.kind==='thread'?'':f.kind==='rec'?'<span class="badge">Recommended</span>':`<span class="badge">Same director · ${esc(f.why)}</span>`}<p class="meta">${f.y} · ${esc(f.d)} · ${esc(f.o)}${f.rt?' · '+esc(f.rt):''}</p><h3>${esc(f.t)}</h3>${f.k?`<p class="ko" lang="ko">${esc(f.k)}</p>`:''}<p class="chips">${f.g.map(g=>`<span>${esc(g)}</span>`).join('')}</p><p>${esc(f.s)}</p>${f.a?`<p class="award">${esc(f.a)}</p>`:''}${f.w?`<p class="warn">Content note: ${esc(f.w)}</p>`:''}</div></article>`;
+  const release=f.releaseDate?`<p class="release-meta"><strong>${f.tags.includes('coming-soon')?'Coming soon':'New release'}</strong> · ${releaseDateLabel(f.releaseDate)}${f.releaseRegion?' · '+esc(f.releaseRegion):''}${f.releaseStatus?`<br><span>${esc(f.releaseStatus)}</span>`:''}</p>`:'';
+  const why=f.why?`<p class="why">${esc(f.why)}</p>`:'';
+  return `<article class="film">${pic}<div>${f.kind==='thread'?'':f.kind==='rec'?'<span class="badge">Recommended</span>':`<span class="badge">Same director · ${esc(f.why)}</span>`}${release}<p class="meta">${f.y} · ${esc(f.d)} · ${esc(f.o)}${f.rt?' · '+esc(f.rt):''}</p><h3>${esc(f.t)}</h3>${f.k?`<p class="ko" lang="ko">${esc(f.k)}</p>`:''}<p class="chips">${f.g.map(g=>`<span>${esc(g)}</span>`).join('')}</p>${why}<p>${esc(f.s)}</p>${f.a?`<p class="award">${esc(f.a)}</p>`:''}${f.w?`<p class="warn">Content note: ${esc(f.w)}</p>`:''}<button class="trailer-button" type="button" data-film="${esc(f.id)}">Watch trailer</button></div></article>`;
 }
 function draw(){
   const term=q.value.trim().toLowerCase();
   let list=FILMS.filter(f=>inTab(f,cur)&&(show.value==='all'||show.value===f.kind)&&(!term||[f.t,f.k,f.d,f.o,f.s,f.g.join(' ')].join(' ').toLowerCase().includes(term)));
   const s=sort.value;
-  list.sort((a,b)=>s==='new'?b.y-a.y:s==='old'?a.y-b.y:s==='az'?a.t.localeCompare(b.t):(b.pick-a.pick)||(a.kind==='director')-(b.kind==='director')&&0||(b.y-a.y));
+  list.sort((a,b)=>{
+    if(s==='new')return b.y-a.y;
+    if(s==='old')return a.y-b.y;
+    if(s==='az')return a.t.localeCompare(b.t);
+    const picks=(b.pick||0)-(a.pick||0);if(picks)return picks;
+    if(cur==='coming-soon'&&a.releaseDate&&b.releaseDate)return a.releaseDate.localeCompare(b.releaseDate);
+    if(cur==='new-releases'&&a.releaseDate&&b.releaseDate)return b.releaseDate.localeCompare(a.releaseDate);
+    const directors=(a.kind==='director'?1:0)-(b.kind==='director'?1:0);
+    return directors||(b.y-a.y)||a.t.localeCompare(b.t);
+  });
   const label=TABS.find(t=>t[0]===cur)[1];
   count.textContent=`${list.length} film${list.length===1?'':'s'}`;
   grid.setAttribute('aria-labelledby','tab-'+cur);
@@ -86,6 +117,17 @@ function draw(){
 function go(t,push){cur=TABS.some(x=>x[0]===t)?t:'all';drawTabs();draw();store.set('films-tab',cur);if(push){try{history.replaceState(null,'','#'+cur)}catch(e){location.hash=cur}}
   const b=document.getElementById('tab-'+cur);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});}
 tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t,true)});
+grid.addEventListener('click',e=>{
+  const button=e.target.closest('.trailer-button');if(!button)return;
+  const film=FILMS.find(f=>f.id===button.dataset.film);if(!film)return;
+  trailerTitle.textContent='Watch trailer: '+film.t;
+  if(film.trailerId){trailerPlayer.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(film.trailerId)+'?autoplay=1&rel=0';trailerFrame.hidden=false;trailerPlayer.hidden=false;trailerFallback.hidden=true;}
+  else{trailerPlayer.removeAttribute('src');trailerFrame.hidden=true;trailerPlayer.hidden=true;trailerFallback.hidden=false;trailerSearch.href='https://www.youtube.com/results?search_query='+encodeURIComponent(film.t+' '+film.y+' official trailer');}
+  trailerDialog.showModal();
+});
+document.getElementById('closeTrailer').addEventListener('click',()=>trailerDialog.close());
+trailerDialog.addEventListener('close',()=>trailerPlayer.removeAttribute('src'));
+trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDialog.close()});
 tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.findIndex(t=>t[0]===cur),n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];go(n,true);document.getElementById('tab-'+n).focus()});
 [q,show,sort].forEach(el=>el.addEventListener('input',draw));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));

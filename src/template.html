@@ -14,8 +14,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1340px;margin:0 auto;padding-inline:max(5vw,16px)}
-header{padding-block:clamp(28px,4vw,56px) 16px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header{padding-block:clamp(16px,2vw,28px) 0}
+h1{font-size:clamp(17px,2.5vw,26px);line-height:1.05;margin:0;font-weight:800}
 header p{color:var(--mute);margin:0;max-width:62ch}
 .release-meta{font-size:13px;color:var(--mute);border-left:3px solid var(--red);padding-left:9px;margin-top:8px}
 .release-meta strong{color:var(--ink)}
@@ -35,7 +35,7 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .trailer-search{font-weight:600;color:var(--red)}
 [hidden]{display:none!important}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:16px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:4px 16px}
 .tools input,.tools select{min-height:44px;min-width:0;width:100%;font:16px Archivo,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .tools input{grid-column:1/-1}
 .filters{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

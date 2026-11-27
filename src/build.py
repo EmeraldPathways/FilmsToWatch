@@ -1,6 +1,6 @@
 """Build site/index.html from data/films.json and src/template.html.
 
-Posters live in posters/<film-id>.jpg and are copied next to the page.
+Posters use local posters/<film-id>.jpg files when present, otherwise posterUrl from films.json.
 """
 import json, pathlib, shutil
 
@@ -16,6 +16,9 @@ for f in films:
     if p.exists():
         shutil.copy(p, out / "posters" / p.name)
         posters[f["id"]] = f"posters/{p.name}"
+        f["poster"] = True
+    elif f.get("posterUrl"):
+        posters[f["id"]] = f["posterUrl"]
         f["poster"] = True
     else:
         f["poster"] = False

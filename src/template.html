@@ -55,7 +55,7 @@ footer{color:var(--mute);font-size:13px;padding-bottom:40px}
 <span class="count" id="count"></span></div>
 <div class="grid" id="grid" role="tabpanel"></div>
 </main>
-<footer class="wrap">Posters are the images you shared; other films get a title card. Recommendations skip the canon most film fans have already seen. Details checked against Wikipedia, Rotten Tomatoes, Netflix and festival listings, November 2026.</footer>
+<footer class="wrap">Poster images link to public film and distributor listings. Recommendations skip the canon most film fans have already seen. Details checked against Wikipedia, Rotten Tomatoes, Netflix and festival listings, November 2026.</footer>
 <script>
 {
 const FILMS=%%FILMS%%;
@@ -70,7 +70,7 @@ function drawTabs(){
   tabsEl.innerHTML=TABS.map(([id,l])=>`<button role="tab" id="tab-${id}" aria-selected="${id===cur}" data-t="${id}">${esc(l)}<small>${FILMS.filter(f=>inTab(f,id)).length}</small></button>`).join('');
 }
 function card(f){
-  const pic=f.poster&&POSTERS[f.id]?`<img src="${POSTERS[f.id]}" alt="${esc(f.t)} poster" loading="lazy">`:`<div class="cover" aria-hidden="true">${esc(f.t)}<span>${esc(f.d)} · ${f.y}</span></div>`;
+  const pic=f.poster&&POSTERS[f.id]?`<img src="${esc(POSTERS[f.id])}" alt="${esc(f.t)} poster" loading="lazy">`:`<div class="cover" aria-hidden="true">${esc(f.t)}<span>${esc(f.d)} · ${f.y}</span></div>`;
   return `<article class="film">${pic}<div>${f.kind==='thread'?'':f.kind==='rec'?'<span class="badge">Recommended</span>':`<span class="badge">Same director · ${esc(f.why)}</span>`}<p class="meta">${f.y} · ${esc(f.d)} · ${esc(f.o)}${f.rt?' · '+esc(f.rt):''}</p><h3>${esc(f.t)}</h3>${f.k?`<p class="ko" lang="ko">${esc(f.k)}</p>`:''}<p class="chips">${f.g.map(g=>`<span>${esc(g)}</span>`).join('')}</p><p>${esc(f.s)}</p>${f.a?`<p class="award">${esc(f.a)}</p>`:''}${f.w?`<p class="warn">Content note: ${esc(f.w)}</p>`:''}</div></article>`;
 }
 function draw(){

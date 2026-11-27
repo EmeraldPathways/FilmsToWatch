@@ -43,10 +43,12 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:4px 16px}
 .tools select{min-height:44px;min-width:0;width:100%;font:16px Archivo,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tools .search-input{grid-column:1/-1;margin:0}
 .filters{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .filters select{font-size:14px;padding:0 8px}
-.count{color:var(--mute);font-size:14px;justify-self:end}
-.carousel-controls{display:flex;gap:8px;justify-self:start}
+.count{color:var(--mute);font-size:14px;margin-left:2px}
+.carousel-controls{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-self:stretch}
+.carousel-controls .search-toggle{margin-left:auto;min-height:40px;padding:0;border-radius:50%}
 .carousel-controls button{min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
 .carousel-controls button:disabled{opacity:.4;cursor:default}
 .carousel-controls button:focus-visible,.tools select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -68,15 +70,16 @@ header p{color:var(--mute);margin:0;max-width:62ch}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 footer{color:var(--mute);font-size:13px;padding-bottom:40px}
 @media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr) auto;gap:8px}.filters{gap:6px}.filters select{font-size:12px;padding:0 5px}.film{flex-basis:100%;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:12px}.film h3{font-size:18px}.film p{font-size:14px;line-height:1.4}.film .meta{font-size:12px}.film .chips span{font-size:11px;padding:1px 7px;margin-right:3px}.film .trailer-button{min-height:36px;padding:0 10px}}
-@media(min-width:601px){.filters{grid-column:1/2}.carousel-controls{grid-column:2;grid-row:2}.count{grid-column:2;grid-row:1}}
+@media(min-width:601px){.filters{grid-column:1/-1}.carousel-controls{grid-column:1/-1}.count{justify-self:start}}
 </style></head><body>
-<header class="wrap"><div class="heading-row"><h1>Films to watch</h1><button class="search-toggle" id="searchToggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button></div><input class="search-input" id="q" type="search" placeholder="Search title, director, plot" aria-label="Search films" hidden></header>
+<header class="wrap"><div class="heading-row"><h1>Films to watch</h1></div></header>
 <main class="wrap">
 <div class="tools">
 <div class="filters"><select id="category" aria-label="Film genre or collection"></select>
 <select id="show" aria-label="Which films"><option value="all">All films</option><option value="thread">From the thread</option><option value="director">More from those directors</option><option value="rec">Recommended</option></select>
 <select id="sort" aria-label="Sort films"><option value="pick">Your picks first</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A–Z</option></select></div>
-<span class="carousel-controls"><button id="previous" type="button" aria-label="Previous films">← Previous</button><button id="next" type="button" aria-label="Next films">Next →</button></span><span class="count" id="count" aria-live="polite"></span></div>
+<span class="carousel-controls"><button id="previous" type="button" aria-label="Previous films">← Previous</button><button id="next" type="button" aria-label="Next films">Next →</button><span class="count" id="count" aria-live="polite"></span><button class="search-toggle" id="searchToggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button></span>
+<input class="search-input" id="q" type="search" placeholder="Search title, director, plot" aria-label="Search films" hidden></div>
 <div class="grid" id="grid" tabindex="0" role="region" aria-label="Films carousel"></div>
 </main>
 <dialog class="trailer-dialog" id="trailerDialog" aria-labelledby="trailerTitle"><div class="trailer-head"><h2 id="trailerTitle">Watch trailer</h2><button class="trailer-close" id="closeTrailer" type="button">Close</button></div><div class="trailer-frame"><iframe id="trailerPlayer" title="YouTube film trailer" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe></div><div class="trailer-fallback" id="trailerFallback" hidden><p>A trailer is not available to embed for this title yet.</p><a class="trailer-search" id="trailerSearch" target="_blank" rel="noopener noreferrer">Search YouTube</a></div></dialog>

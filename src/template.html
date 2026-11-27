@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Films to Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, curatorial, a cinematheque season programme
+   IDEA: a festival programme booklet with sections you flip between
+   PICTURE: poster plates; films without a poster get a typeset title card
+   COLOUR and TYPE: white paper, deep ink, one ticket-red accent; Archivo + Noto Sans KR
+   LAYOUT: title, sticky tab strip, search and count, poster grid */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#111317);--card:light-dark(#fff,#1a1d23);--ink:light-dark(#16181d,#eceae6);--mute:light-dark(#5d616b,#a3a7b0);--line:light-dark(#e3e2de,#2b2f37);--red:light-dark(#c8102e,#ff5a6e);--cover:light-dark(#16181d,#262a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1340px;margin:0 auto;padding-inline:max(5vw,16px)}
+header{padding-block:clamp(28px,4vw,56px) 16px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{color:var(--mute);margin:0;max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:10px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.tools input:focus-visible,.tools select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs small{font-weight:400;opacity:.7;margin-left:6px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+.tools input,.tools select{min-height:44px;font:16px Archivo,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tools input{flex:1 1 220px}
+.count{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:20px;padding-bottom:48px}
+.film{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.film img,.cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block}
+.cover{background:var(--cover);color:#f3f1ec;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-weight:800;font-size:17px;line-height:1.1;overflow-wrap:anywhere}
+.cover span{display:block;font:400 12px Archivo,sans-serif;opacity:.75;margin-top:6px}
+.film h3{font-size:21px;line-height:1.15;margin:2px 0 0}
+.film p{margin:0 0 10px}
+.meta{font-size:13px;color:var(--mute)}
+.ko{font-family:"Noto Sans KR",sans-serif;color:var(--mute);font-size:14px}
+.chips span{display:inline-block;font-size:13px;border:1px solid var(--red);color:var(--red);border-radius:99px;padding:1px 9px;margin:0 6px 6px 0}
+.badge{display:inline-block;font-size:12px;background:var(--line);color:var(--ink);border-radius:4px;padding:1px 7px;margin-bottom:6px}
+.award{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.warn{font-size:13px;color:var(--red)}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:12px;padding:48px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+footer{color:var(--mute);font-size:13px;padding-bottom:40px}
+@media(max-width:520px){.film{grid-template-columns:100px minmax(0,1fr);gap:12px}.film h3{font-size:18px}}
+</style></head><body>
+<header class="wrap"><h1>Films to watch</h1><p>Your picks plus less-seen recommendations, sorted by country and genre. A film can sit in more than one tab.</p></header>
+<div class="bar"><nav class="tabs wrap" role="tablist" aria-label="Categories" id="tabs"></nav></div>
+<main class="wrap">
+<div class="tools"><input id="q" type="search" placeholder="Search title, director, plot" aria-label="Search films">
+<select id="show" aria-label="Which films"><option value="all">All films</option><option value="thread">From the thread</option><option value="director">More from those directors</option><option value="rec">Recommended</option></select>
+<select id="sort" aria-label="Sort"><option value="pick">Your picks first</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A–Z</option></select>
+<span class="count" id="count"></span></div>
+<div class="grid" id="grid" role="tabpanel"></div>
+</main>
+<footer class="wrap">Posters are the images you shared; other films get a title card. Recommendations skip the canon most film fans have already seen. Details checked against Wikipedia, Rotten Tomatoes, Netflix and festival listings, November 2026.</footer>
+<script>
+{
+const FILMS=%%FILMS%%;
+const POSTERS=%%POSTERS%%;
+const TABS=[['all','All'],['korean','Korean'],['chinese','Chinese'],['japanese','Japanese'],['horror','Horror'],['drama','Drama'],['thriller','Thriller'],['crime','Crime'],['comedy','Comedy'],['romance','Romance'],['historical','Historical'],['documentary','Documentary'],['animation','Animation']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inTab=(f,t)=>t==='all'||f.c===t||f.tags.includes(t);
+const tabsEl=document.getElementById('tabs'),grid=document.getElementById('grid'),q=document.getElementById('q'),show=document.getElementById('show'),sort=document.getElementById('sort'),count=document.getElementById('count');
+let cur='all';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function drawTabs(){
+  tabsEl.innerHTML=TABS.map(([id,l])=>`<button role="tab" id="tab-${id}" aria-selected="${id===cur}" data-t="${id}">${esc(l)}<small>${FILMS.filter(f=>inTab(f,id)).length}</small></button>`).join('');
+}
+function card(f){
+  const pic=f.poster&&POSTERS[f.id]?`<img src="${POSTERS[f.id]}" alt="${esc(f.t)} poster" loading="lazy">`:`<div class="cover" aria-hidden="true">${esc(f.t)}<span>${esc(f.d)} · ${f.y}</span></div>`;
+  return `<article class="film">${pic}<div>${f.kind==='thread'?'':f.kind==='rec'?'<span class="badge">Recommended</span>':`<span class="badge">Same director · ${esc(f.why)}</span>`}<p class="meta">${f.y} · ${esc(f.d)} · ${esc(f.o)}${f.rt?' · '+esc(f.rt):''}</p><h3>${esc(f.t)}</h3>${f.k?`<p class="ko" lang="ko">${esc(f.k)}</p>`:''}<p class="chips">${f.g.map(g=>`<span>${esc(g)}</span>`).join('')}</p><p>${esc(f.s)}</p>${f.a?`<p class="award">${esc(f.a)}</p>`:''}${f.w?`<p class="warn">Content note: ${esc(f.w)}</p>`:''}</div></article>`;
+}
+function draw(){
+  const term=q.value.trim().toLowerCase();
+  let list=FILMS.filter(f=>inTab(f,cur)&&(show.value==='all'||show.value===f.kind)&&(!term||[f.t,f.k,f.d,f.o,f.s,f.g.join(' ')].join(' ').toLowerCase().includes(term)));
+  const s=sort.value;
+  list.sort((a,b)=>s==='new'?b.y-a.y:s==='old'?a.y-b.y:s==='az'?a.t.localeCompare(b.t):(b.pick-a.pick)||(a.kind==='director')-(b.kind==='director')&&0||(b.y-a.y));
+  const label=TABS.find(t=>t[0]===cur)[1];
+  count.textContent=`${list.length} film${list.length===1?'':'s'}`;
+  grid.setAttribute('aria-labelledby','tab-'+cur);
+  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>Nothing in ${esc(label)} yet</b>${term?'Try a different search.':'Send Claude some titles and they will land here.'}</div>`;
+}
+function go(t,push){cur=TABS.some(x=>x[0]===t)?t:'all';drawTabs();draw();store.set('films-tab',cur);if(push){try{history.replaceState(null,'','#'+cur)}catch(e){location.hash=cur}}
+  const b=document.getElementById('tab-'+cur);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t,true)});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.findIndex(t=>t[0]===cur),n=TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length][0];go(n,true);document.getElementById('tab-'+n).focus()});
+[q,show,sort].forEach(el=>el.addEventListener('input',draw));
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+go(location.hash.slice(1)||store.get('films-tab')||'all',false);
+}
+</script>
+</body></html>
